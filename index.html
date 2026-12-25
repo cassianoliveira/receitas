@@ -8,10 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#e9e5df;--ink:#221a15;--mute:#62574f;--line:#d8d0c6;--card:#fffdf9;--soft:#f3eee7;--red:#b2470a;--acc:#b2470a;--sel:#221a15;--selink:#fff;--sugar:#1f6fd1;--box:#e8661a;--boxd:#c9540f;--boxink:#2a1305;--shadow:rgba(60,35,20,.32)}
+:root{color-scheme:light;--bg:#e9e5df;--ink:#221a15;--mute:#62574f;--line:#d8d0c6;--card:#fffdf9;--soft:#f3eee7;--red:#a33f07;--acc:#a33f07;--sel:#221a15;--selink:#fff;--sugar:#1f6fd1;--box:#e8661a;--boxd:#c9540f;--boxink:#2a1305;--shadow:rgba(60,35,20,.32)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1a1817;--ink:#f3eee8;--mute:#b6ada5;--line:#3b3532;--card:#262220;--soft:#2f2a27;--red:#ffa064;--acc:#ffa064;--sel:#f3eee8;--selink:#1a1817;--sugar:#7fb4ff;--box:#cf5a12;--boxd:#a9470c;--boxink:#1c0c02;--shadow:rgba(0,0,0,.6)}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1a1817;--ink:#f3eee8;--mute:#b6ada5;--line:#3b3532;--card:#262220;--soft:#2f2a27;--red:#ffa064;--acc:#ffa064;--sel:#f3eee8;--selink:#1a1817;--sugar:#7fb4ff;--box:#cf5a12;--boxd:#a9470c;--boxink:#1c0c02;--shadow:rgba(0,0,0,.6)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,Arial,sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -23,7 +24,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="carga">
 
 <style>
 .top{background:linear-gradient(108deg,transparent 0 58%,rgba(255,255,255,.13) 58% 67%,transparent 67% 72%,rgba(255,255,255,.08) 72% 75%,transparent 75%),linear-gradient(var(--box),var(--boxd));color:var(--boxink);padding:28px 0 0}
@@ -42,11 +43,11 @@ button{cursor:pointer}
 #btnF b{background:var(--boxink);color:#fff;border-radius:99px;padding:0 8px;margin-left:6px;font-size:14px}
 #btnF b:empty{display:none}
 @media (max-width:899px){#btnF{display:block}}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:22px;padding-top:6px;align-items:flex-end}
+.tabs{min-height:60px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:22px;padding-top:6px;align-items:flex-end}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;min-height:48px;border:0;border-radius:10px 10px 0 0;padding:6px 15px 10px;background:var(--tc);color:#fff;font:700 20px/1 "Barlow Condensed","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,Arial,sans-serif;text-transform:uppercase;white-space:nowrap;transform:translateY(8px);box-shadow:inset 0 -10px 10px -8px rgba(0,0,0,.35),0 -1px 0 rgba(255,255,255,.35) inset;transition:transform .15s}
 .tabs button[data-dk]{color:#2a2100}
-.tabs button small{font:600 15px Barlow,sans-serif;opacity:.85;margin-left:6px}
+.tabs button small{font:600 15px Barlow,sans-serif;margin-left:6px}
 .tabs button:hover{transform:translateY(3px)}
 .tabs button[aria-selected=true]{transform:none;min-height:54px;box-shadow:0 -1px 0 rgba(255,255,255,.35) inset}
 .tabs button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
@@ -88,9 +89,9 @@ button{cursor:pointer}
     </svg>
     </div>
     <div class="srow">
-      <label class="sbox"><span class="sr">Buscar receita</span>
+      <label class="sbox"><span class="sr">Buscar por receita ou ingrediente</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-        <input id="q" type="search" autocomplete="off" placeholder="Buscar: pudim, torta de nozes, rocambole…">
+        <input id="q" type="search" autocomplete="off" placeholder="Buscar: pudim, canela, rocambole…">
       </label>
       <button id="btnF" type="button" aria-controls="panel">Filtros<b id="fcount"></b></button>
     </div>
@@ -169,7 +170,7 @@ button{cursor:pointer}
     <div class="range"><input id="max" type="range" min="3" max="40" step="1" value="40" aria-label="Número máximo de ingredientes"><output id="maxOut" for="max">Qualquer</output></div>
 
     <h3>Mais opções</h3>
-    <label class="opt"><input id="deep" type="checkbox"> Buscar o texto também na descrição, nos ingredientes e no preparo</label>
+    <label class="opt"><input id="deep" type="checkbox"> Buscar o texto também na descrição e no preparo</label>
     <label class="opt"><input id="fav" type="checkbox"> Só minhas favoritas</label>
 
     <div class="pfoot">
@@ -202,7 +203,12 @@ button{cursor:pointer}
   .card .h{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
   #more{display:block;margin:18px auto 0}
   @media (max-width:600px){.bar .r{width:100%;flex-wrap:nowrap}#sort{flex:1}}
-  .empty{padding:32px 0;color:var(--mute)}
+  .empty{padding:32px 0}
+  .empty p{margin:0 0 14px;color:var(--mute)}
+  .sk .card{min-height:191px;box-shadow:none}
+  .sk .card:hover{transform:none}
+  .sk i{display:block;height:14px;border-radius:4px;background:var(--soft)}
+  .carga .panel{visibility:hidden}
   </style>
   <main>
     <div class="bar">
@@ -218,8 +224,9 @@ button{cursor:pointer}
       </div>
     </div>
     <div id="act" class="act"></div>
-    <ul id="list" class="cards"></ul>
-    <p id="empty" class="empty" hidden>Nenhuma receita com esses filtros. Tente tirar um ingrediente exigido ou trocar para "Pelo menos um".</p>
+    <ul id="list" class="cards"><li class="sk" aria-hidden="true"><div class="card"><i style="width:62%;height:22px"></i><i></i><i style="width:85%"></i><i style="width:40%;margin-top:14px"></i><i style="width:55%;height:20px;margin-top:auto"></i></div></li><li class="sk" aria-hidden="true"><div class="card"><i style="width:62%;height:22px"></i><i></i><i style="width:85%"></i><i style="width:40%;margin-top:14px"></i><i style="width:55%;height:20px;margin-top:auto"></i></div></li><li class="sk" aria-hidden="true"><div class="card"><i style="width:62%;height:22px"></i><i></i><i style="width:85%"></i><i style="width:40%;margin-top:14px"></i><i style="width:55%;height:20px;margin-top:auto"></i></div></li><li class="sk" aria-hidden="true"><div class="card"><i style="width:62%;height:22px"></i><i></i><i style="width:85%"></i><i style="width:40%;margin-top:14px"></i><i style="width:55%;height:20px;margin-top:auto"></i></div></li><li class="sk" aria-hidden="true"><div class="card"><i style="width:62%;height:22px"></i><i></i><i style="width:85%"></i><i style="width:40%;margin-top:14px"></i><i style="width:55%;height:20px;margin-top:auto"></i></div></li><li class="sk" aria-hidden="true"><div class="card"><i style="width:62%;height:22px"></i><i></i><i style="width:85%"></i><i style="width:40%;margin-top:14px"></i><i style="width:55%;height:20px;margin-top:auto"></i></div></li></ul>
+    <div id="empty" class="empty" hidden><p id="emptyMsg"></p><button id="emptyClear" class="btn" type="button">Limpar busca e filtros</button></div>
+    <button id="retry" class="btn" type="button" hidden>Tentar de novo</button>
     <button id="more" class="btn" type="button" hidden>Mostrar mais</button>
   </main>
 </div>
@@ -230,7 +237,7 @@ button{cursor:pointer}
 .foot a{color:var(--acc)}
 </style>
 <footer class="wrap foot">
-  <p>Fontes: livros de receitas em PDF publicados em uniao.com.br/livros-uniao as suas receitas guardadas no RecipeTables e as suas próprias anotações. Os ingredientes seguem os originais; a descrição e o modo de preparo foram escritos de forma resumida. Alguns livros são digitalizações antigas e trazem quantidades ilegíveis, marcadas como tal. Em caso de dúvida, abra o original pelo link de cada receita. As conversões para xícaras e gramas usam xícara de 240 ml e densidades médias, então são aproximadas.</p>
+  <p>Fontes: livros de receitas em PDF publicados em uniao.com.br/livros-uniao, as suas receitas guardadas no RecipeTables e as suas próprias anotações. Os ingredientes seguem os originais; a descrição e o modo de preparo foram escritos de forma resumida. Alguns livros são digitalizações antigas e trazem quantidades ilegíveis, marcadas como tal. Em caso de dúvida, abra o original pelo link de cada receita. As conversões para xícaras e gramas usam xícara de 240 ml e densidades médias, então são aproximadas.</p>
   <p id="bookLinks"></p>
 </footer>
 
@@ -272,7 +279,7 @@ button{cursor:pointer}
 .rt tr.pre td{background:var(--soft);font-weight:600}
 .rt tr.pre small{font-weight:400;color:var(--mute);margin-right:6px}
 .dnav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
-#dFav[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#dFav[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--selink)}
 .btn svg{width:18px;height:18px;vertical-align:-3px;margin-right:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sel);color:var(--selink);padding:10px 16px;border-radius:10px;z-index:40;display:none}
 @media (max-width:640px){.det.open{padding:0}.sheet{--sp:16px;border-radius:0;max-height:none;height:100%;padding:0 16px 32px}}
@@ -522,7 +529,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const nrm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const STAR = '<svg class="st" viewBox="0 0 24 24" fill="currentColor" aria-label="Favorita"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
 const TAGS = [['semcarne','Sem carne nem peixe'],['semforno','Sem forno'],['gelado','Vai à geladeira ou ao freezer'],['frito','Frito'],['banhomaria','Banho-maria'],['fermentacao','Massa com fermento biológico'],['semalcool','Sem bebida alcoólica'],['semtrigo','Sem trigo, pão ou biscoito'],['semovos','Sem ovos']];
-const GC = {all: '#47403c', doce: '#e2566a', pao: '#f2d41b', principal: '#d42a2a', massa: '#1f6fd1', acomp: '#4a9a32', entrada: '#2b95d6', sopa: '#1f8a7a', salada: '#5f9e2c', molho: '#8a5a2b', bebida: '#2b95d6'};
+const GC = {all: '#47403c', doce: '#c8384f', pao: '#f2d41b', principal: '#d42a2a', massa: '#1f6fd1', acomp: '#3a7d27', entrada: '#1f74aa', sopa: '#1a7568', salada: '#4a7c22', molho: '#8a5a2b', bebida: '#1f74aa'};
 const gcol = g => GC[g] || GC.all;
 const gdk = g => g === 'pao' ? ' data-dk' : '';
 const grgb = g => { const h = g === 'pao' ? '#d9a000' : gcol(g); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(','); };
@@ -553,6 +560,7 @@ function prepare(data) {
     const items = r.ingr.flatMap(g => g.i);
     r._name = nrm(r.name);
     r._ing = nrm(items.join(' ; '));
+    r._ingw = ' ' + r._ing.replace(/[^a-z0-9]+/g, ' ');
     r._all = r._name + ' ' + nrm(r.desc || '') + ' ' + r._ing + ' ' + nrm(r.prep);
     r._numSort = parseInt(r.num, 10) || 0;
     byId[r.id] = r;
@@ -561,12 +569,13 @@ function prepare(data) {
   $('#max').max = maxN; $('#max').value = maxN;
 }
 
+const qWords = () => nrm(S.q).split(/[^a-z0-9]+/).filter(Boolean);
 const inTab = r => S.tab === 'all' || r.grps.includes(S.tab);
 function match(r) {
   if (!inTab(r)) return false;
   if (S.q) {
-    const hay = S.deep ? r._all : r._name;
-    if (!nrm(S.q).split(/\s+/).filter(Boolean).every(w => hay.includes(w))) return false;
+    // no nome vale qualquer trecho; nos ingredientes, só início de palavra ("mel" não acha "caramelo")
+    if (!qWords().every(w => r._name.includes(w) || r._ingw.includes(' ' + w) || (S.deep && r._all.includes(w)))) return false;
   }
   for (const k in S.ing) if (S.ing[k] === -1 && r.keys.includes(k)) return false;
   for (const f of S.free) if (f.v === -1 && r._ing.includes(nrm(f.t))) return false;
@@ -587,7 +596,11 @@ function sortRes() {
   const coll = new Intl.Collator('pt-BR', {sensitivity:'base', numeric:true});
   if (S.sort === 'n') res.sort((a, b) => a.n - b.n || coll.compare(a.name, b.name));
   else if (S.sort === 'livro') res.sort((a, b) => BOOKORDER.indexOf(a.book) - BOOKORDER.indexOf(b.book) || a._numSort - b._numSort || coll.compare(a.name, b.name));
-  else res.sort((a, b) => coll.compare(a.name, b.name));
+  else {
+    // com texto na busca, quem tem o termo no nome vem antes de quem só tem nos ingredientes
+    const ws = qWords(), noNome = r => ws.every(w => r._name.includes(w)) ? 0 : 1;
+    res.sort((a, b) => noNome(a) - noNome(b) || coll.compare(a.name, b.name));
+  }
 }
 
 function activeCount() {
@@ -607,13 +620,23 @@ function cardHTML(r, i) {
   </button></li>`;
 }
 
+function emptyText() {
+  const exig = Object.values(S.ing).filter(v => v === 1).length + S.free.filter(f => f.v === 1).length;
+  const outros = activeCount() - (S.deep ? 1 : 0);
+  if (S.fav && !favs.size) return 'Você ainda não marcou nenhuma favorita. Abra uma receita e toque em Favorita.';
+  if (S.q && !outros) return `Nenhuma receita com “${S.q}”${S.tab !== 'all' ? ' em ' + GL[S.tab] : ''}. Confira a grafia ou tente uma palavra só.`;
+  if (exig > 1 && !S.any) return 'Nenhuma receita tem todos esses ingredientes. Tire um deles ou use “Pelo menos um”.';
+  return 'Nenhuma receita com essa combinação. Tire um dos filtros ou limpe tudo.';
+}
+
 function renderList() {
   const list = $('#list');
   list.innerHTML = res.slice(0, shown).map(cardHTML).join('');
   const more = res.length - shown;
   $('#more').hidden = more <= 0;
-  $('#more').textContent = `Mostrar mais ${Math.min(STEP, more)} de ${more}`;
+  if (more > 0) $('#more').textContent = `Mostrar mais ${Math.min(STEP, more)} de ${more}`;
   $('#empty').hidden = res.length > 0;
+  if (!res.length) $('#emptyMsg').textContent = emptyText();
 }
 
 function renderActive() {
@@ -677,7 +700,17 @@ function update(keepShown) {
   $('#apply').textContent = n === 1 ? 'Ver 1 receita' : `Ver ${n} receitas`;
   renderList(); renderActive();
 }
-function refresh() { renderTabs(); renderPanel(); update(); }
+// redesenhar troca os botões: devolve o foco ao equivalente do que estava em uso
+function refresh() {
+  const el = document.activeElement, box = el && el.closest('#tabs,#ingChips,#catChips,#bookChips,#act');
+  const at = box && ['data-tab', 'data-k', 'data-cat', 'data-book'].find(a => el.hasAttribute(a));
+  const sel = at && `#${box.id} [${at}="${CSS.escape(el.getAttribute(at))}"]`;
+  renderTabs(); renderPanel(); update();
+  if (!box) return;
+  const alvo = (sel && $(sel)) || (box.id === 'act' ? $('#act button') || $('#q') : box.id === 'ingChips' ? $('#freeIng') : null);
+  if (alvo) alvo.focus({preventScroll: true});
+}
+const inerte = (sels, on) => sels.forEach(q => { $(q).inert = on; });
 // reinicia uma animação CSS e tira a classe no fim
 function anima(el, cls, ms) {
   el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
@@ -742,7 +775,7 @@ function steps(t) {
 
 function openR(id, setHash = true) {
   const r = byId[id]; if (!r) return;
-  const ix = x => res.findIndex(y => y.id === x), lado = S.open && S.open !== id ? Math.sign(ix(id) - ix(S.open)) : 0, nova = S.open !== id;
+  const ix = x => res.findIndex(y => y.id === x), ja = !!S.open, lado = S.open && S.open !== id ? Math.sign(ix(id) - ix(S.open)) : 0, nova = S.open !== id;
   S.open = id;
   const bk = r.books.map(b => b === 'ca' ? (r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Abrir o link guardado</a>` : '') : b === 'rt'
     ? `<a href="${esc(r.url || M.books.rt.url)}" target="_blank" rel="noopener">Ver no RecipeTables</a>`
@@ -774,7 +807,7 @@ function openR(id, setHash = true) {
   $('#dFav').setAttribute('aria-pressed', favs.has(id));
   const i = res.findIndex(x => x.id === id);
   $('#dPrev').disabled = i <= 0; $('#dNext').disabled = i < 0 || i >= res.length - 1;
-  $('#det').classList.add('open'); document.body.style.overflow = 'hidden';
+  $('#det').classList.add('open'); document.body.style.overflow = 'hidden'; inerte(['.top', '.lay', '.foot'], true);
   $('#sheet').scrollTop = 0; $('#dClose').focus();
   if (nova) {
     const alvo = lado ? $('#dBody') : $('#sheet');
@@ -786,13 +819,19 @@ function openR(id, setHash = true) {
       openR.o.observe($('#dTab'));
     }
   }
-  if (setHash && location.hash !== '#r-' + id) { try { history.pushState(null, '', '#r-' + id); } catch (e) { location.hash = 'r-' + id; } }
+  if (setHash && location.hash !== '#r-' + id) {
+    // uma ficha aberta ocupa uma só entrada no histórico, mesmo passando para a próxima
+    try { if (ja) history.replaceState(history.state, '', '#r-' + id); else history.pushState({ficha: 1}, '', '#r-' + id); } catch (e) { location.hash = 'r-' + id; }
+  }
 }
 function closeR(setHash = true) {
   if (!S.open) return;
   const id = S.open; S.open = '';
-  $('#det').classList.remove('open'); document.body.style.overflow = '';
-  if (setHash && location.hash) { try { history.pushState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
+  $('#det').classList.remove('open'); document.body.style.overflow = ''; inerte(['.top', '.lay', '.foot'], false);
+  if (setHash && location.hash) {
+    if (history.state && history.state.ficha) history.back();
+    else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
+  }
   const c = document.querySelector(`.card[data-id="${id}"]`); if (c) c.focus();
 }
 function step(d) {
@@ -813,7 +852,11 @@ function recipeText(r) {
   return lines.join('\n');
 }
 
-function openPanel(o) { $('#panel').classList.toggle('open', o); if (o) $('#pClose').focus(); else $('#btnF').focus(); }
+function openPanel(o, foco = true) {
+  $('#panel').classList.toggle('open', o); document.body.style.overflow = o ? 'hidden' : '';
+  inerte(['.top', 'main', '.foot'], o);
+  if (foco) requestAnimationFrame(() => requestAnimationFrame(() => $(o ? '#pClose' : '#btnF').focus({preventScroll: true})));
+}
 
 function bind() {
   let tq;
@@ -865,6 +908,8 @@ function bind() {
   });
   $('#list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openR(c.dataset.id); });
   $('#more').addEventListener('click', () => { shown += STEP; renderList(); });
+  $('#emptyClear').addEventListener('click', () => { $('#clear').click(); $('#q').focus(); });
+  matchMedia('(min-width:900px)').addEventListener('change', e => { if (e.matches && $('#panel').classList.contains('open')) openPanel(false, false); });
   $('#rand').addEventListener('click', () => { if (res.length) openR(res[Math.floor(Math.random() * res.length)].id); });
   $('#dBody').addEventListener('click', e => {
     const b = e.target.closest('#qFac button, #qMode button'); if (!b) return;
@@ -886,8 +931,9 @@ function bind() {
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (S.open) closeR(); else if ($('#panel').classList.contains('open')) openPanel(false); }
-    if (S.open && e.key === 'ArrowRight') step(1);
-    if (S.open && e.key === 'ArrowLeft') step(-1);
+    if (!S.open || e.target.closest('#dTab, input')) return; // na tabela, as setas rolam
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
   });
   addEventListener('hashchange', fromHash);
   addEventListener('popstate', fromHash);
@@ -905,7 +951,7 @@ function links() {
 const hot = window.claude && window.claude.hot;
 function start(saved) {
   const go = data => {
-    prepare(data);
+    prepare(data); document.body.classList.remove('carga');
     if (saved && saved.sort) Object.assign(S, saved, {open: ''});
     if (S.tab !== 'all' && !M.groups.some(([g]) => g === S.tab)) S.tab = 'all';
     bind(); links(); refresh(); anima($('#list'), 'dist', 800);
@@ -913,7 +959,16 @@ function start(saved) {
     if (location.hash) fromHash(); else if (saved && saved.open) openR(saved.open);
   };
   if (RAW) go(RAW);
-  else fetch('receitas.json').then(r => r.json()).then(go).catch(() => { $('#count').textContent = 'Não foi possível carregar as receitas.'; });
+  else {
+    const esqueleto = $('#list').innerHTML;
+    const carrega = () => {
+      $('#retry').hidden = true; $('#list').innerHTML = esqueleto; $('#count').textContent = 'Carregando receitas…';
+      fetch('receitas.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(go).catch(() => {
+        $('#count').textContent = 'Não foi possível carregar as receitas.'; $('#list').innerHTML = ''; $('#retry').hidden = false;
+      });
+    };
+    $('#retry').addEventListener('click', carrega); carrega();
+  }
 }
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
 }
