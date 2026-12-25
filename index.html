@@ -51,7 +51,19 @@ button{cursor:pointer}
 .tabs button[aria-selected=true]{transform:none;min-height:54px;box-shadow:0 -1px 0 rgba(255,255,255,.35) inset}
 .tabs button:focus-visible{outline:3px solid #fff;outline-offset:-6px}
 .tabs button[data-dk]:focus-visible{outline-color:#2a2100}
-.strip{height:12px;background:var(--tc,#47403c);box-shadow:0 3px 6px -3px var(--shadow)}
+.strip{height:12px;background:var(--tc,#47403c);box-shadow:0 3px 6px -3px var(--shadow);transition:background .25s}
+/* movimento: fichas saem da caixa, cartões são distribuídos, tabela se monta da esquerda para a direita */
+@keyframes sai{from{transform:translateY(64px)}}
+@keyframes dist{from{opacity:0;transform:translateY(14px)}}
+@keyframes vem{from{opacity:0;transform:translateX(var(--dx,0)) translateY(var(--dy,0))}}
+@keyframes fundo{from{background-color:transparent}}
+@keyframes pop{45%{transform:scale(1.35)}}
+.fi{animation:sai .55s cubic-bezier(.2,.8,.3,1.1) both;animation-delay:calc(.12s + var(--i)*90ms)}
+.dist li:nth-child(-n+12){animation:dist .32s ease-out both;animation-delay:calc(var(--i)*28ms)}
+.det.open{animation:fundo .2s ease-out}
+.vem{animation:vem .26s cubic-bezier(.2,.7,.2,1) both}
+.monta .rt td.s{animation:dist .35s ease-out both;animation-delay:calc((var(--c) - 1)*130ms)}
+#dFav[aria-pressed=true] svg{animation:pop .3s ease-out}
 </style>
 <header class="top">
   <div class="wrap">
@@ -64,11 +76,11 @@ button{cursor:pointer}
       <path d="M44 14 222 4l10 92H52z" fill="#3e3835" fill-opacity=".55"/>
       <path d="M44 14 222 4l2 18L46 32z" fill="#fff" fill-opacity=".14"/>
       <rect x="40" y="86" width="186" height="30" rx="3" fill="#f6f1e8"/>
-      <rect x="44" y="40" width="120" height="34" rx="6" fill="#e2566a"/><rect x="54" y="48" width="70" height="7" rx="3" fill="#fff"/>
-      <rect x="74" y="52" width="122" height="34" rx="6" fill="#d42a2a"/><rect x="84" y="60" width="78" height="7" rx="3" fill="#fff"/>
-      <rect x="50" y="64" width="128" height="34" rx="6" fill="#1f6fd1"/><rect x="60" y="72" width="44" height="7" rx="3" fill="#fff"/>
-      <rect x="96" y="76" width="126" height="34" rx="6" fill="#4a9a32"/><rect x="106" y="84" width="62" height="7" rx="3" fill="#fff"/>
-      <rect x="58" y="88" width="134" height="34" rx="6" fill="#f2d41b"/><rect x="68" y="96" width="56" height="7" rx="3" fill="#2a2100"/>
+      <g class="fi" style="--i:4"><rect x="44" y="40" width="120" height="34" rx="6" fill="#e2566a"/><rect x="54" y="48" width="70" height="7" rx="3" fill="#fff"/></g>
+      <g class="fi" style="--i:3"><rect x="74" y="52" width="122" height="34" rx="6" fill="#d42a2a"/><rect x="84" y="60" width="78" height="7" rx="3" fill="#fff"/></g>
+      <g class="fi" style="--i:2"><rect x="50" y="64" width="128" height="34" rx="6" fill="#1f6fd1"/><rect x="60" y="72" width="44" height="7" rx="3" fill="#fff"/></g>
+      <g class="fi" style="--i:1"><rect x="96" y="76" width="126" height="34" rx="6" fill="#4a9a32"/><rect x="106" y="84" width="62" height="7" rx="3" fill="#fff"/></g>
+      <g class="fi" style="--i:0"><rect x="58" y="88" width="134" height="34" rx="6" fill="#f2d41b"/><rect x="68" y="96" width="56" height="7" rx="3" fill="#2a2100"/></g>
       <path d="M34 108h196l-6 56a8 8 0 0 1-8 7H48a8 8 0 0 1-8-7z" fill="#f07a26"/>
       <path d="M34 108h196l-1 9H35z" fill="#ffb27a"/>
       <path d="M150 108h26l-14 63h-26z" fill="#fff" fill-opacity=".14"/>
@@ -582,11 +594,11 @@ function activeCount() {
   return Object.keys(S.ing).length + S.free.length + S.cats.length + S.books.length + S.tags.length + (S.max ? 1 : 0) + (S.fav ? 1 : 0) + (S.deep ? 1 : 0);
 }
 
-function cardHTML(r) {
+function cardHTML(r, i) {
   const b = M.books[r.book].short;
   const tg = r.tags.filter(t => TAGSHORT[t]).map(t => `<span class="tag">${TAGSHORT[t]}</span>`).join('');
   const g0 = S.tab !== 'all' && r.grps.includes(S.tab) ? S.tab : r.grps[0];
-  return `<li><button class="card" type="button" data-id="${esc(r.id)}">
+  return `<li style="--i:${i}"><button class="card" type="button" data-id="${esc(r.id)}">
     <span class="gp" style="--tc:${gcol(g0)}"${gdk(g0)}>${esc(M.cats[r.cat])}</span>
     <span class="h"><span class="nm">${esc(r.name)}</span>${favs.has(r.id) ? STAR : ''}</span>
     <span class="ds">${esc(r.desc || '')}</span>
@@ -666,12 +678,17 @@ function update(keepShown) {
   renderList(); renderActive();
 }
 function refresh() { renderTabs(); renderPanel(); update(); }
+// reinicia uma animação CSS e tira a classe no fim
+function anima(el, cls, ms) {
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  clearTimeout(el['t' + cls]); el['t' + cls] = setTimeout(() => el.classList.remove(cls), ms);
+}
 function setTab(g) {
   S.tab = g;
   const T = R.filter(inTab);
   S.cats = S.cats.filter(c => T.some(r => r.cat === c));
   S.books = S.books.filter(b => T.some(r => r.books.includes(b)));
-  refresh();
+  refresh(); anima($('#list'), 'dist', 800);
 }
 
 function fmtQ(t) {
@@ -696,7 +713,7 @@ function tableHTML(r, items) {
     const sp = (c.rs > 1 ? ` rowspan="${c.rs}"` : '') + (c.cs > 1 ? ` colspan="${c.cs}"` : '');
     if (c.leaf !== undefined) return `<td class="i"${sp}>${esc(items[c.leaf] || '')}</td>`;
     const a = Math.min(0.11 + 0.06 * (c.col - 1), 0.42).toFixed(2);
-    return `<td class="s"${sp} style="background:rgba(var(--rgb),${a})">${esc(c.label)}</td>`;
+    return `<td class="s"${sp} style="--c:${c.col};background:rgba(var(--rgb),${a})">${esc(c.label)}</td>`;
   };
   const pre = (r.tb.p || []).map(p => `<tr class="pre"><td colspan="${ncol}"><small>Antes:</small>${esc(p)}</td></tr>`).join('');
   return `<table class="rt"><tbody>${pre}${rows.map(rw => '<tr>' + rw.sort((a, b) => a.col - b.col).map(td).join('') + '</tr>').join('')}</tbody></table>`;
@@ -725,6 +742,7 @@ function steps(t) {
 
 function openR(id, setHash = true) {
   const r = byId[id]; if (!r) return;
+  const ix = x => res.findIndex(y => y.id === x), lado = S.open && S.open !== id ? Math.sign(ix(id) - ix(S.open)) : 0, nova = S.open !== id;
   S.open = id;
   const bk = r.books.map(b => b === 'ca' ? (r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Abrir o link guardado</a>` : '') : b === 'rt'
     ? `<a href="${esc(r.url || M.books.rt.url)}" target="_blank" rel="noopener">Ver no RecipeTables</a>`
@@ -758,6 +776,16 @@ function openR(id, setHash = true) {
   $('#dPrev').disabled = i <= 0; $('#dNext').disabled = i < 0 || i >= res.length - 1;
   $('#det').classList.add('open'); document.body.style.overflow = 'hidden';
   $('#sheet').scrollTop = 0; $('#dClose').focus();
+  if (nova) {
+    const alvo = lado ? $('#dBody') : $('#sheet');
+    alvo.style.setProperty('--dx', lado * 28 + 'px'); alvo.style.setProperty('--dy', lado ? '0px' : '26px');
+    anima(alvo, 'vem', 400);
+    if (openR.o) openR.o.disconnect();
+    if (window.IntersectionObserver) {
+      openR.o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { openR.o.disconnect(); anima($('#dTab'), 'monta', 2200); } }, {root: $('#sheet')});
+      openR.o.observe($('#dTab'));
+    }
+  }
   if (setHash && location.hash !== '#r-' + id) { try { history.pushState(null, '', '#r-' + id); } catch (e) { location.hash = 'r-' + id; } }
 }
 function closeR(setHash = true) {
@@ -880,7 +908,7 @@ function start(saved) {
     prepare(data);
     if (saved && saved.sort) Object.assign(S, saved, {open: ''});
     if (S.tab !== 'all' && !M.groups.some(([g]) => g === S.tab)) S.tab = 'all';
-    bind(); links(); refresh();
+    bind(); links(); refresh(); anima($('#list'), 'dist', 800);
     if (hot && hot.snapshot) hot.snapshot(() => JSON.parse(JSON.stringify(S)));
     if (location.hash) fromHash(); else if (saved && saved.open) openR(saved.open);
   };
