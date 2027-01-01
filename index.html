@@ -65,6 +65,11 @@ button{cursor:pointer}
 .vem{animation:vem .26s cubic-bezier(.2,.7,.2,1) both}
 .monta .rt td.s{animation:dist .35s ease-out both;animation-delay:calc((var(--c) - 1)*130ms)}
 #dFav[aria-pressed=true] svg{animation:pop .3s ease-out}
+/* a ficha tocada cresce até virar a receita aberta e volta para a caixa ao fechar */
+::view-transition-group(ficha){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(ficha),::view-transition-new(ficha){width:100%;height:100%;object-fit:cover;object-position:top;overflow:clip;border-radius:var(--r-2);animation-duration:.2s}
+::view-transition-old(ficha){animation-duration:.09s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
 </style>
 <header class="top">
   <div class="wrap">
@@ -773,7 +778,21 @@ function steps(t) {
   return t.replace(/([.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g, '$1\u0001').split('\u0001').map(s => `<li>${esc(s)}</li>`).join('');
 }
 
-function openR(id, setHash = true) {
+// liga o cartão à ficha aberta (View Transitions); sem suporte, com movimento reduzido ou com o cartão fora da tela, abre direto
+function morfa(id, abre, fn) {
+  const card = () => { const c = document.querySelector(`.card[data-id="${id}"]`), b = c && c.getBoundingClientRect(); return b && b.bottom > 0 && b.top < innerHeight ? c : null; };
+  const c = card(), s = $('#sheet');
+  if (!c || !document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return fn(false);
+  (abre ? c : s).style.viewTransitionName = 'ficha';
+  const t = document.startViewTransition(() => {
+    c.style.viewTransitionName = s.style.viewTransitionName = '';
+    fn(true);
+    const d = abre ? s : card(); if (d) d.style.viewTransitionName = 'ficha';
+  });
+  const limpa = () => { s.style.viewTransitionName = ''; document.querySelectorAll('.card[style]').forEach(x => { x.style.viewTransitionName = ''; }); };
+  t.ready.catch(() => {}); t.finished.then(limpa, limpa);
+}
+function openR(id, setHash = true, morf = false) {
   const r = byId[id]; if (!r) return;
   const ix = x => res.findIndex(y => y.id === x), ja = !!S.open, lado = S.open && S.open !== id ? Math.sign(ix(id) - ix(S.open)) : 0, nova = S.open !== id;
   S.open = id;
@@ -812,7 +831,7 @@ function openR(id, setHash = true) {
   if (nova) {
     const alvo = lado ? $('#dBody') : $('#sheet');
     alvo.style.setProperty('--dx', lado * 28 + 'px'); alvo.style.setProperty('--dy', lado ? '0px' : '26px');
-    anima(alvo, 'vem', 400);
+    if (!morf) anima(alvo, 'vem', 400);
     if (openR.o) openR.o.disconnect();
     if (window.IntersectionObserver) {
       openR.o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { openR.o.disconnect(); anima($('#dTab'), 'monta', 2200); } }, {root: $('#sheet')});
@@ -906,7 +925,7 @@ function bind() {
     else if (t === 'fav') S.fav = false;
     refresh();
   });
-  $('#list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openR(c.dataset.id); });
+  $('#list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) morfa(c.dataset.id, true, m => openR(c.dataset.id, true, m)); });
   $('#more').addEventListener('click', () => { shown += STEP; renderList(); });
   $('#emptyClear').addEventListener('click', () => { $('#clear').click(); $('#q').focus(); });
   matchMedia('(min-width:840px)').addEventListener('change', e => { if (e.matches && $('#panel').classList.contains('open')) openPanel(false, false); });
@@ -917,8 +936,9 @@ function bind() {
     else { S.mode = b.dataset.m; try { localStorage.setItem('uniao-medida', S.mode); } catch (er) {} }
     renderQty();
   });
-  $('#dClose').addEventListener('click', () => closeR());
-  $('#det').addEventListener('click', e => { if (e.target.id === 'det') closeR(); });
+  const fecha = () => { if (S.open) morfa(S.open, false, () => closeR()); };
+  $('#dClose').addEventListener('click', fecha);
+  $('#det').addEventListener('click', e => { if (e.target.id === 'det') fecha(); });
   $('#dPrev').addEventListener('click', () => step(-1));
   $('#dNext').addEventListener('click', () => step(1));
   $('#dFav').addEventListener('click', () => {
@@ -930,7 +950,7 @@ function bind() {
     try { navigator.clipboard.writeText(recipeText(r)).then(() => toast('Receita copiada'), () => toast('Não foi possível copiar')); } catch (e) { toast('Não foi possível copiar'); }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if (S.open) closeR(); else if ($('#panel').classList.contains('open')) openPanel(false); }
+    if (e.key === 'Escape') { if (S.open) fecha(); else if ($('#panel').classList.contains('open')) openPanel(false); }
     if (!S.open || e.target.closest('#dTab, input')) return; // na tabela, as setas rolam
     if (e.key === 'ArrowRight') step(1);
     if (e.key === 'ArrowLeft') step(-1);
